@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Traffic + Intersection</title>
+<style>
+body { font-family: Arial; text-align: center; }
+#intersection {
+    position: relative;
+    width: 400px;
+    height: 400px;
+    margin: 20px auto;
+    background: #999;
+    
+
+}
+/* + Lanes */
+.lane {
+    position: absolute;
+    background: #333;
+}
+#north { top: 0; left: 180px; width: 40px; height: 180px; }
+#south { top: 220px; left: 180px; width: 40px; height: 180px; }
+#west  { top: 180px; left: 0; width: 180px; height: 40px; }
+#east  { top: 180px; left: 220px; width: 180px; height: 40px; }
+.lane-label {
+    position: absolute;
+    font-weight: bold;
+    color: black;
+    font-size: 14px;
+}
+
+/* Position labels beside lanes */
+#label-north { top: 15px; left: 290px; }   /* above North lane */
+#label-south { top: 320px; left: 69px; }  /* below South lane */
+#label-east  { top: 240px; left: 355px; }  /* right of East lane */
+#label-west  { top: 140px; left: 80px; }   /* left of West lane */
+
+/* Cars */
+.car {
+    position: absolute;
+    background-color: blue;
+    border-radius: 3px;
+}
+.car-vertical { width: 30px; height: 15px; }
+.car-horizontal { width: 15px; height: 30px; }
+
+/* Traffic lights */
+/*.traffic-light {
+    width: 20px; height: 20px; border-radius: 50%; position: absolute;
+}
+#light-north { top: 10px; left: 190px; }
+#light-south { top: 370px; left: 190px; }
+#light-east  { top: 190px; left: 370px; }
+#light-west  { top: 190px; left: 10px; }*/
+
+/* Traffic lights */
+.traffic-light {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    position: absolute;
+    z-index: 10; /* above cars */
+}
+
+/* Correct positions for + intersection layout */
+#light-north { top: 5px; left: 260px; }  /* left of North lane */
+#light-east  { top: 240px; left: 320px; }  /* below East lane */
+#light-south { top: 320px; left: 130px; }  /* right of South lane */
+#light-west  { top: 140px; left: 50px; }   /* above West lane */
+</style>
+</head>
+<body>
+<h1>🚦 Smart Traffic Congestion Control</h1>
+<button id="nextCycle">Next Cycle</button>
+<p id="cycleInfo">Cycle: 0 | Green: - | Cars Cleared: 0</p>
+
+<div id="intersection">
+    <div id="north" class="lane"></div>
+    <div id="south" class="lane"></div>
+    <div id="west" class="lane"></div>
+    <div id="east" class="lane"></div>
+
+    
+    <div id="label-north" class="lane-label">North</div>
+    <div id="label-south" class="lane-label">South</div>
+    <div id="label-east"  class="lane-label">East</div>
+    <div id="label-west"  class="lane-label">West</div>
+
+    <!-- Traffic lights -->
+    <div id="light-north" class="traffic-light"></div>
+    <div id="light-south" class="traffic-light"></div>
+    <div id="light-east" class="traffic-light"></div>
+    <div id="light-west" class="traffic-light"></div>
+</div>
+
+<script>
+let lanes = { 'North': 5, 'South': 5, 'East': 5, 'West': 5 };
+let cars = { 'North': [], 'South': [], 'East': [], 'West': [] };
+let cycle = 0;
+const totalCycles = 15;
+const directions = ['North', 'South', 'East', 'West'];
+
+const lightElems = {
+    'North': document.getElementById("light-north"),
+    'South': document.getElementById("light-south"),
+    'East':  document.getElementById("light-east"),
+    'West':  document.getElementById("light-west")
+};
+
+function updateLights(greenLane) {
+    directions.forEach(dir => {
+        lightElems[dir].style.backgroundColor = (dir === greenLane) ? 'green' : 'red';
+    });
+}
+
+function spawnCars() {
+    directions.forEach(dir => {
+        while(cars[dir].length < lanes[dir]) {
+            const car = document.createElement("div");
+            car.classList.add("car");
+            if(dir==='North') {
+                car.classList.add('car-vertical');
+                car.style.top = (0 - cars[dir].length*20) + 'px'; // spawn above canvas
+                car.style.left = '185px';
+            }
+            if(dir==='South') {
+                car.classList.add('car-vertical');
+                car.style.top = (400 + cars[dir].length*20) + 'px'; // spawn below canvas
+                car.style.left = '185px';
+            }
+            if(dir==='East') {
+                car.classList.add('car-horizontal');
+                car.style.top = '185px';
+                car.style.left = (400 + cars[dir].length*20) + 'px'; // spawn right of canvas
+            }
+            if(dir==='West') {
+                car.classList.add('car-horizontal');
+                car.style.top = '185px';
+                car.style.left = (0 - cars[dir].length*20) + 'px'; // spawn left of canvas
+            }
+            document.getElementById("intersection").appendChild(car);
+            cars[dir].push(car);
+        }
+    });
+}
+
+function moveCars(greenLane) {
+    const speed = 5;
+    directions.forEach(dir => {
+        cars[dir] = cars[dir].filter(car => {
+            let top = parseInt(car.style.top);
+            let left = parseInt(car.style.left);
+
+            if(dir === greenLane){
+                if(dir==='North') top += speed;   // move down
+                if(dir==='South') top -= speed;   // move up
+                if(dir==='East')  left -= speed;  // move left
+                if(dir==='West')  left += speed;  // move right
+            }
+
+            car.style.top = top + 'px';
+            car.style.left = left + 'px';
+
+            // Remove car once it fully crosses intersection (+ some offset)
+            if(dir==='North' && top >= 180) { car.remove(); return false; }
+            if(dir==='South' && top <= 220) { car.remove(); return false; }
+            if(dir==='East'  && left <= 220) { car.remove(); return false; }
+            if(dir==='West'  && left >= 180) { car.remove(); return false; }
+
+            return true;
+        });
+    });
+}
+
+
+function nextCycle() {
+    if(cycle >= totalCycles) return;
+
+    cycle++;
+    directions.forEach(dir => { lanes[dir] += Math.floor(Math.random()*3)+1; });
+
+    // A* logic: green to max cars
+    let maxLane = directions[0];
+    let maxCars = lanes[maxLane];
+    directions.forEach(dir => { if(lanes[dir]>maxCars){ maxLane=dir; maxCars=lanes[dir]; } });
+
+    let cleared = Math.floor(lanes[maxLane]*0.4);
+    lanes[maxLane]-= cleared;
+
+    updateLights(maxLane);
+    spawnCars();
+
+    let frames=0;
+    function animate(){
+        moveCars(maxLane);
+        frames++;
+        if(frames<20) requestAnimationFrame(animate);
+    }
+    animate();
+
+    document.getElementById("cycleInfo").innerText =
+        `Cycle: ${cycle} | Green: ${maxLane} | Cars Cleared: ${cleared}`;
+}
+
+document.getElementById("nextCycle").addEventListener("click", nextCycle);
+</script>
+</body>
+</html>
