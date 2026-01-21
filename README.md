@@ -17,22 +17,6 @@ It compares a **Fixed Traffic Signal** strategy with an **Adaptive A* Signal** s
   - Animated + intersection showing moving cars and traffic lights.
   - Interactive cycle-based simulation.
 
----
-
-## Project Structure
-
-Smart-Traffic-Control-Simulation/
-│
-├── smarttrafficui.py # Streamlit interactive simulation
-├── index.html # + Intersection visualization
-├── style.css # Optional CSS for HTML visualization
-├── script.js # Optional JS for HTML visualization
-├── README.md # Project overview and instructions
-├── screenshot1.png # Streamlit UI screenshot
-├── screenshot2.png # HTML Visualization screenshot
-
-yaml
-Copy code
 
 ---
 
