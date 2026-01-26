@@ -2,14 +2,14 @@
 
 ## Overview
 This project simulates a **smart traffic signal system** using Python (Streamlit) and HTML/JS visualization.  
-It compares a **Fixed Traffic Signal** strategy with an **Adaptive A* Signal** strategy with a fairness rule to reduce waiting vehicles and optimize traffic flow.
+It compares a **Fixed Traffic Signal** strategy with an Adaptive A* Signal strategy with a fairness rule to reduce waiting vehicles and optimize traffic flow.
 
 ---
 
 ## Features
 
 - **Fixed Signal Strategy**: Cyclically rotates signals without considering congestion.
-- **A* Adaptive Signal Strategy**: Selects the most congested lane dynamically, with a fairness rule to prevent starvation.
+- ** A* Adaptive Signal Strategy **: Selects the most congested lane dynamically, with a fairness rule to prevent starvation.
 - **Interactive Simulation**: 
   - Streamlit UI with lane-wise vehicle counts and active signals.
   - Graphical comparison of waiting vehicles per cycle.
