@@ -9,7 +9,7 @@ It compares a **Fixed Traffic Signal** strategy with an Adaptive A* Signal strat
 ## Features
 
 - **Fixed Signal Strategy**: Cyclically rotates signals without considering congestion.
-- **A* Adaptive Signal Strategy**: Selects the most congested lane dynamically, with a fairness rule to prevent starvation.
+- ##A* Adaptive Signal Strategy: Selects the most congested lane dynamically, with a fairness rule to prevent starvation.
 - **Interactive Simulation**: 
   - Streamlit UI with lane-wise vehicle counts and active signals.
   - Graphical comparison of waiting vehicles per cycle.
